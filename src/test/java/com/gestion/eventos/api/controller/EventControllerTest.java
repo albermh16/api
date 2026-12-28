@@ -264,7 +264,7 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.page.size").value(10))
                 .andExpect(jsonPath("$.page.totalElements").value(2))
                 .andExpect(jsonPath("$.page.totalPages").value(1))
-                .andExpect(jsonPath("$.page.totalPages").value(1));
+                .andExpect(jsonPath("$.content.length()").value(2));
 
         verify(eventService, times(1)).findAll(eq("Spring"), any(Pageable.class));
         //test defensivo
