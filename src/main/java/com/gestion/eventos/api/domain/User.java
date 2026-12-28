@@ -23,7 +23,7 @@ public class User {
     private String email;
     private String password;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "users_roles",
             joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"),
@@ -42,28 +42,13 @@ public class User {
     @JsonIgnore
     private Set<Event> attendedEvents = new HashSet<>();
 
-
-    public void addAttendedEvent(Event event){
+    public void addAttendedEvent(Event event) {
         this.attendedEvents.add(event);
         event.getAttendedUsers().add(this);
     }
 
-    public void removeAttendedEvent(Event event){
+    public void removeAttendedEvent(Event event) {
         this.attendedEvents.remove(event);
         event.getAttendedUsers().remove(this);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
