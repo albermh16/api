@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -48,6 +47,41 @@ class SecurityAuthorizationTest {
         mockMvc.perform(delete("/api/v1/events/1"))
                 .andExpect(status().isForbidden());
     }
+    @Test
+    void invalidBearerTokenCannotAccessProtectedEndpoints() throws Exception {
+        mockMvc.perform(get("/api/v1/events")
+                        .header("Authorization", "Bearer invalid.token.value"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loginRejectsBlankCredentials() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "username": " ",
+                                  "password": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void registrationRejectsInvalidPayload() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "username": "ab",
+                                  "password": "123",
+                                  "email": "not-an-email",
+                                  "name": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
     @Test
     void publicRegistrationCannotAssignAdminRole() throws Exception {
         mockMvc.perform(post("/api/v1/auth/register")
