@@ -39,6 +39,7 @@ public class SecurityConfig {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
                 .exceptionHandling(exception ->
                         exception.authenticationEntryPoint(jwtAuthEntryPoint)
                         )
@@ -48,13 +49,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     auth
                             .requestMatchers("/api/v1/auth/**").permitAll();
-                    if(environment.acceptsProfiles(Profiles.of("dev"))){
+                    if(environment.acceptsProfiles(Profiles.of("dev", "local"))){
                         auth.requestMatchers(
                                 "/swagger-ui/**", "/swagger-ui.html",
                                 "/v3/api-docs/**", "/v3/api-docs.yaml",
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll();
+                    }
+                    if (environment.acceptsProfiles(Profiles.of("local"))) {
+                        auth.requestMatchers("/h2-console/**").permitAll();
                     }
                     auth.anyRequest().authenticated();
                 });
