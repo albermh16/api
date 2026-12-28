@@ -1,9 +1,11 @@
 package com.gestion.eventos.api.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,32 +16,31 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Object> handleValidationExceptions(MethodArgumentNotValidException ex){
-        Map<String, String> errors = new HashMap<>();
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-        ex.getBindingResult().getFieldErrors().forEach(error->{
-            errors.put(error.getField(), error.getDefaultMessage());
-        });
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Object> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage()));
 
         Map<String, Object> body = new HashMap<>();
-
         body.put("status", HttpStatus.BAD_REQUEST.value());
-        body.put("error", "Bad request" );
-        body.put("message", "Errores validación" );
-        body.put("errors", errors );
+        body.put("error", "Bad request");
+        body.put("message", "Errores de validación");
+        body.put("errors", errors);
 
-        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.badRequest().body(body);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<Object> handleResourceNotFoundException(ResourceNotFoundException ex){
+    public ResponseEntity<Object> handleResourceNotFoundException(ResourceNotFoundException ex) {
         Map<String, Object> body = new HashMap<>();
         body.put("status", HttpStatus.NOT_FOUND.value());
         body.put("error", "Not Found");
         body.put("message", ex.getMessage());
 
-        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -47,35 +48,24 @@ public class GlobalExceptionHandler {
         Map<String, String> body = new HashMap<>();
         body.put("error", "Forbidden");
         body.put("message", "No tienes permisos para realizar esta operación.");
-        return new ResponseEntity<>(body, HttpStatus.FORBIDDEN);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, String>> handleDataIntegrityViolationSimple(DataIntegrityViolationException ex) {
-        Map<String, String> errorDetails = new HashMap<>();
-        errorDetails.put("error", "Conflicto de Datos");
-        errorDetails.put("message", "La operación no se pudo completar debido a un conflicto de datos. Asegúrate de que los valores sean únicos y las referencias existan.");
-        // O puedes usar el mensaje original de la causa raíz si no te importa exponerlo (no recomendado)
-        errorDetails.put("message", ex.getRootCause() != null ? ex.getRootCause().getMessage() : "Error de integridad de datos.");
-        return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        logger.warn("Database integrity constraint rejected a request", ex);
+        Map<String, String> body = new HashMap<>();
+        body.put("error", "Conflicto de datos");
+        body.put("message", "La operación no se pudo completar por un conflicto de datos. Comprueba los valores únicos y las referencias.");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneralException(Exception ex) {
-        System.err.println("Ocurrió un error inesperado: " + ex.getMessage());
-        ex.printStackTrace(); // En producción, se loguea, no se imprime a consola
-
-        Map<String, String> errorDetails = new HashMap<>();
-        errorDetails.put("error", "Error Interno del Servidor");
-        errorDetails.put("message", "Ocurrió un error inesperado. Por favor, inténtalo de nuevo más tarde.");
-
-        return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
+        logger.error("Unexpected error while processing request", ex);
+        Map<String, String> body = new HashMap<>();
+        body.put("error", "Error interno del servidor");
+        body.put("message", "Ocurrió un error inesperado. Por favor, inténtalo de nuevo más tarde.");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
-
-
-
-
-
-
-
 }
