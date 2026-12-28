@@ -30,7 +30,7 @@ API REST desarrollada con Java 17 y Spring Boot 3.5.6 para gestionar eventos, ca
 
 ## Configuración y ejecución
 
-La aplicación activa el perfil `dev` en `src/main/resources/application.properties`. Antes de arrancar, revisa `src/main/resources/application-dev.properties` y configura la conexión a la base de datos y el secreto JWT mediante valores locales. No uses credenciales reales en archivos versionados.
+La aplicación activa el perfil `local` por defecto y utiliza una base de datos H2 en memoria, por lo que puedes probar la API sin configurar PostgreSQL. Los datos se recrean al reiniciar. Este perfil usa una clave JWT de desarrollo: no la reutilices en despliegues. Para usar PostgreSQL, activa el perfil `dev` y configura `NEON_DB_URL`, `NEON_DB_USER`, `NEON_DB_PASSWORD` y `JWT_SECRET` como variables de entorno. En producción, activa `prod`, define las mismas variables y utiliza una clave JWT aleatoria y suficientemente larga. El perfil `prod` valida el esquema existente en lugar de modificarlo automáticamente.
 
 En Linux/macOS:
 
@@ -70,6 +70,12 @@ Si la aplicación arranca correctamente con la configuración local, la interfaz
 ## Pruebas y estado
 
 El repositorio incluye pruebas de servicio y de controlador. Ejecuta `./mvnw test` y revisa el informe antes de afirmar que la suite pasa. No se publica aquí una cifra de cobertura porque no se ha verificado un informe de cobertura actual.
+
+## Seguridad
+
+- El registro público asigna el rol `ROLE_USER`; no se aceptan roles privilegiados enviados por el cliente.
+- Los usuarios y eventos de demostración se cargan solo con el perfil `local`.
+- No guardes secretos ni credenciales reales en el repositorio. Usa variables de entorno para los perfiles `dev` y `prod`.
 
 ## Estructura
 

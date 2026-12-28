@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring")
 public abstract class UserMapper {
@@ -26,27 +25,17 @@ public abstract class UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "roles", source = "registerDto.roles", qualifiedByName = "mapRoleStringsToRoles")
     @Mapping(target = "attendedEvents", ignore = true)
-    public  abstract User registerDtoToUser(RegisterDto registerDto);
+    public abstract User registerDtoToUser(RegisterDto registerDto);
 
     public abstract UserResponseDto toUserResponseDto(User user);
     public abstract List<UserResponseDto> toUserResponseDtoList(List<User> users);
 
     @Named("mapRoleStringsToRoles")
-    public Set<Role> mapRoleStringsToRoles(Set<String> roleNames) {
-
-        if (roleNames == null || roleNames.isEmpty()) {
-            return roleRepository.findByName("ROLE_USER")
-                    .map(Collections::singleton)
-                    .orElseThrow(
-                            () -> new ResourceNotFoundException("Error: Rol 'ROLE_USER' no encontrado en la base de datos. " +
-                                    "Asegúrate de que el rol ROLE_USER exista al iniciar la aplicación.")
-                    );
-        }
-
-        return roleNames.stream()
-                .map(roleName -> roleRepository.findByName(roleName)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException("Error: Rol no encontrado: " + roleName)))
-                .collect(Collectors.toSet());
+    public Set<Role> mapRoleStringsToRoles(Set<String> ignoredRoleNames) {
+        // Registration is public: never trust roles supplied by the client.
+        return roleRepository.findByName("ROLE_USER")
+                .map(Collections::singleton)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Error: Rol 'ROLE_USER' no encontrado en la base de datos."));
     }
 }

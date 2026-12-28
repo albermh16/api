@@ -7,6 +7,7 @@ import com.gestion.eventos.api.security.dto.RegisterDto;
 import com.gestion.eventos.api.mapper.UserMapper;
 import com.gestion.eventos.api.repository.UserRepository;
 import com.gestion.eventos.api.security.jwt.JwtGenerator;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +33,7 @@ public class AuthController {
     private final UserMapper userMapper;
 
     @PostMapping("/login")
-    public ResponseEntity<JwtAuthResponseDto> authenticateUser(@RequestBody LoginDto loginDto){
+    public ResponseEntity<JwtAuthResponseDto> authenticateUser(@Valid @RequestBody LoginDto loginDto) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginDto.getUsername(), loginDto.getPassword())
         );
@@ -41,15 +42,15 @@ public class AuthController {
 
         String token = jwtGenerator.generateToken(authentication);
 
-        return new ResponseEntity<>(new JwtAuthResponseDto(token), HttpStatus.OK);
+        return ResponseEntity.ok(new JwtAuthResponseDto(token));
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody RegisterDto registerDto){
-        if(userRepository.existsByUsername(registerDto.getUsername())){
+    public ResponseEntity<String> registerUser(@Valid @RequestBody RegisterDto registerDto) {
+        if (userRepository.existsByUsername(registerDto.getUsername())) {
             return new ResponseEntity<>("Nombre de usuario, ya existe...", HttpStatus.BAD_REQUEST);
         }
-        if(userRepository.existsByEmail(registerDto.getEmail())){
+        if (userRepository.existsByEmail(registerDto.getEmail())) {
             return new ResponseEntity<>("Email de usuario, ya existe...", HttpStatus.BAD_REQUEST);
         }
 
@@ -60,19 +61,4 @@ public class AuthController {
 
         return new ResponseEntity<>("Usuario registrado...", HttpStatus.CREATED);
     }
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

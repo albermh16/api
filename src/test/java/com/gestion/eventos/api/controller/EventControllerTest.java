@@ -260,11 +260,11 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.content[1].speakers[?(@.name == 'Juan Pérez')].email").value("juan.perez@example.com"))
                 .andExpect(jsonPath("$.content[1].speakers[?(@.name == 'Juan Pérez')].bio").value("Experto en Spring Boot."))
 
-                .andExpect(jsonPath("$.pageable.pageNumber").value(0))
-                .andExpect(jsonPath("$.pageable.pageSize").value(10))
-                .andExpect(jsonPath("$.totalElements").value(2))
-                .andExpect(jsonPath("$.totalPages").value(1))
-                .andExpect(jsonPath("$.last").value(true));
+                .andExpect(jsonPath("$.page.number").value(0))
+                .andExpect(jsonPath("$.page.size").value(10))
+                .andExpect(jsonPath("$.page.totalElements").value(2))
+                .andExpect(jsonPath("$.page.totalPages").value(1))
+                .andExpect(jsonPath("$.content.length()").value(2));
 
         verify(eventService, times(1)).findAll(eq("Spring"), any(Pageable.class));
         //test defensivo
